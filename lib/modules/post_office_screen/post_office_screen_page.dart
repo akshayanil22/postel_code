@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pincode_cubit/cubit/post_office_cubit.dart';
 
+import '../../models/postoffice_model.dart';
+
 class PostOfficeScreenPage extends StatelessWidget {
   const PostOfficeScreenPage({Key? key}) : super(key: key);
 
@@ -27,15 +29,18 @@ class PostOfficeScreenPage extends StatelessWidget {
                         child: TextField(
                           onChanged: (value) {
                             RegExp regExp =
-                                RegExp("^([1-9]{1}[0-9]{5})\$|^[a-z]+\$");
-                            if (regExp.hasMatch(value)) {
-                              cubit.isEnabled = true;
-                            } else {
-                              cubit.isEnabled = false;
-                            }
+                                RegExp("^([1-9]{1}[0-9]{5})\$|^[a-zA-Z]+\$");
+
+                            cubit.changeButtonState(isButtonEnabled: regExp.hasMatch(value));
+
+                            // if (regExp.hasMatch(value)) {
+                            //  cubit.changeButtonState(isButtonEnabled: true);
+                            // } else {
+                            //   cubit.changeButtonState(isButtonEnabled: false);
+                            // }
                           },
                           controller: cubit.searchController,
-                          keyboardType: TextInputType.number,
+                          keyboardType: TextInputType.text,
                           decoration: InputDecoration(
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
@@ -50,13 +55,8 @@ class PostOfficeScreenPage extends StatelessWidget {
                       ElevatedButton(
                         onPressed: cubit.isEnabled
                             ? () {
-                                if ((int.tryParse(cubit.searchController.text))
-                                        .runtimeType ==
-                                    int) {
-                                  cubit.isPinCode = true;
-                                } else {
-                                  cubit.isPinCode = false;
-                                }
+
+                          cubit.searchPostOffice();
                               }
                             : null,
                         child: const Text('Search'),
@@ -64,15 +64,19 @@ class PostOfficeScreenPage extends StatelessWidget {
                     ],
                   ),
                   Expanded(
-                    child: ListView.separated(
-                        itemBuilder: (context, index) => Card(
+                    child: (state is PostOfficeLoadingState)?const Center(child: CircularProgressIndicator(),) :ListView.separated(
+                        itemBuilder: (context, index) {
+                     PostOffice postOff=     cubit.postOfficeList[index];
+
+                          return Card(
                               child: ListTile(
-                                  title: Text('name'),
-                                  subtitle: Text('branchType'),
-                                  trailing: Text('district')),
-                            ),
+                                  title: Text(postOff.name),
+                                  subtitle: Text(postOff.pincode),
+                                  trailing: Text(postOff.district)),
+                            );
+                        },
                         separatorBuilder: (context, index) => const Divider(),
-                        itemCount: 10),
+                        itemCount: cubit.postOfficeList.length),
                   ),
                 ],
               ),
